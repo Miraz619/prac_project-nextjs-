@@ -3,7 +3,7 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
+   
 } from "@/components/ui/sidebar";
 
 export function AppSidebar() {

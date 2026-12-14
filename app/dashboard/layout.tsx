@@ -1,5 +1,4 @@
 
-import App from "next/app";
 import {AppSidebar} from "./_components/app-sidebar";
 
 import {
