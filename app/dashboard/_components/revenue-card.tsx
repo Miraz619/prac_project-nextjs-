@@ -1,5 +1,7 @@
-
 "use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { DollarSign, RefreshCw } from "lucide-react";
 
 import {
     Card,
@@ -10,24 +12,23 @@ import {
     CardContent,
     CardFooter,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { Button } from "@/components/ui/button";
-import { DollarSign, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
-
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function RevenueCard() {
-
     const [revenue, setRevenue] = useState<number>(0);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-    async function fetchRevenue() {
+    const fetchRevenue = useCallback(async () => {
+        setIsLoading(true);
+        setError(null);
+
         try {
             const response = await fetch(
                 "https://dummyjson.com/carts?limit=0"
+        
             );
 
             if (!response.ok) {
@@ -43,21 +44,20 @@ export function RevenueCard() {
             );
 
             setRevenue(totalRevenue);
-
         } catch (error) {
-            if (error instanceof Error) {
-                setError(error.message);
-            }
-            else {
-                setError("An unknown error occurred");
-            }
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong"
+            );
         } finally {
             setIsLoading(false);
         }
-    }
+    }, []);
 
-    fetchRevenue();
-}, []);
+    useEffect(() => {
+        fetchRevenue();
+    }, [fetchRevenue]);
 
     return (
         <Card>
@@ -73,24 +73,32 @@ export function RevenueCard() {
                 </CardAction>
             </CardHeader>
 
-           <CardContent>
-    {isLoading ? (
-        <Skeleton className="h-8 w-32" />
-    ) : error ? (
-        <p className="text-2xl font-bold text-red-500">
-            {error}
-        </p>
-    ) : (
-        <p className="text-2xl font-bold">
-            ${revenue.toLocaleString()}
-        </p>
-    )}
-</CardContent>
+            <CardContent>
+                {isLoading ? (
+                    <Skeleton className="h-8 w-32" />
+                ) : error ? (
+                    <p className="text-sm text-destructive">
+                        {error}
+                    </p>
+                ) : (
+                    <p className="text-2xl font-bold">
+                        ${revenue.toLocaleString()}
+                    </p>
+                )}
+            </CardContent>
 
             <CardFooter>
-                <Button variant="outline" size="sm">
-                    <RefreshCw />
-                    Refresh
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={fetchRevenue}
+                    disabled={isLoading}
+                >
+                    <RefreshCw
+                        className={isLoading ? "animate-spin" : ""}
+                    />
+
+                    {error ? "Try again" : "Refresh"}
                 </Button>
             </CardFooter>
         </Card>
